@@ -33,12 +33,14 @@ const HOWTO = (() => {
     return J;
   }
 
+  let SW = 1;   // stroke scale (smaller for zoomed-in frames)
   const ln = (a, b, w = 3.4, c = "#111", dash = "") =>
-    `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`;
+    `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${c}" stroke-width="${(w * SW).toFixed(2)}" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`;
   const circ = (p, r, fill, stroke = "", w = 0) =>
     `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="${w}"` : ""}/>`;
 
   function draw(o) {
+    SW = o.sw || 1;
     const J = build(o);
     const P = x => typeof x === "string" ? J[x] : x.j ? add(J[x.j], x.d || [0, 0]) : x;
     const front = o.view === "front";
@@ -51,6 +53,11 @@ const HOWTO = (() => {
     const prop = p => {
       switch (p.t) {
         case "line": return ln(P(p.a), P(p.b), p.w || 2.6, "#111", p.dash || "");
+        case "arrow": { // small arrow from a to b
+          const a = P(p.a), b = P(p.b), ang = Math.atan2(b[1] - a[1], b[0] - a[0]), h = 2.6;
+          const l = [b[0] - h * Math.cos(ang - 0.5), b[1] - h * Math.sin(ang - 0.5)], r = [b[0] - h * Math.cos(ang + 0.5), b[1] - h * Math.sin(ang + 0.5)];
+          return ln(a, b, 1.6) + ln(b, l, 1.6) + ln(b, r, 1.6);
+        }
         case "band": return ln(P(p.a), P(p.b), 1.6, "#111", "2.5 2");
         case "plate": { const c = P(p.at); return circ(c, p.r || 7, "#fff", "#111", 2.4) + circ(c, 1.4, "#111"); }
         case "db": return circ(P(p.at), 3.2, "#111");
@@ -89,7 +96,7 @@ const HOWTO = (() => {
     arm(0, "#111");
     if (front) arm(1, "#111");
     over.forEach(p => s += prop(p));
-    return `<svg viewBox="0 -10 100 110" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+    return `<svg viewBox="${o.vb || "0 -10 100 110"}" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
   }
 
   // ---------- poses ----------
@@ -139,10 +146,13 @@ const HOWTO = (() => {
         { view: "front", torso: 90, legs: [[-95, -90], [-85, -90]], arms: [[-75, -80], [-105, -100]], props: [{ t: "line", a: { j: "ha0", d: [-3, 0] }, b: { j: "ha1", d: [3, 0] }, w: 3, front: true }] },
         { view: "front", torso: 90, legs: [[-95, -90], [-85, -90]], arms: [[195, -20], [-15, 200]], props: [{ t: "line", a: { j: "ha0", d: [-3, 0] }, b: { j: "ha1", d: [3, 0] }, w: 3, front: true }] }],
       cues: ["Hold the weight in front of the thighs.", "Lead with the elbows and pull up to about mid-chest.", "Lower slowly; stop if the shoulders pinch."] },
-    calfTib: { frames: [
-        { torso: 90, legs: [[-90, -90, -50]], arms: [[-80, -80]], anchor: ["toe0", [56, 83]], props: [{ t: "line", a: [50, 83.5], b: [68, 83.5], w: 2.4 }, { t: "line", a: [68, 83.5], b: [68, 91.5], w: 2.4 }] },
-        { torso: 100, legs: [[-97, -97, 38]], arms: [[-95, -95]], anchor: ["an0", [54, 90]], props: [{ t: "line", a: [41, 30], b: [41, 91.5], w: 2.4 }] }],
-      cues: ["Calves: rise high onto the toes, pause, lower slowly.", "Tibs: lean back against a wall and lift the toes toward the shins.", "Keep reps smooth until you feel the burn."] },
+    calfTib: { labels: ["start", "calf raise", "tib raise"], frames: [
+        { torso: 90, legs: [[-90, -90, 0]], arms: [[-88, -88]], anchor: ["an0", [48, 90]], vb: "34 62 32 34", sw: 0.5 },
+        { torso: 90, legs: [[-90, -90, -58]], arms: [[-88, -88]], anchor: ["toe0", [52, 90]], vb: "34 62 32 34", sw: 0.5,
+          props: [{ t: "arrow", a: { j: "an0", d: [-4, 4] }, b: { j: "an0", d: [-4, -4] } }] },
+        { torso: 97, legs: [[-95, -95, 40]], arms: [[-95, -95]], anchor: ["an0", [48, 90]], vb: "34 62 32 34", sw: 0.5,
+          props: [{ t: "line", a: [38, 60], b: [38, 91.5], w: 2.6 }, { t: "arrow", a: { j: "toe0", d: [3, 4] }, b: { j: "toe0", d: [3, -4] } }] }],
+      cues: ["Calf raise: from flat feet, rise high onto the toes, pause, lower slowly.", "Tib raise: lean back against a wall, heels down, and lift the toes toward the shins.", "Alternate or do each for 12–15 smooth reps until you feel the burn."] },
     facePull: { frames: [
         { torso: 90, legs: [[-90, -90]], arms: [[5, 5]], props: [{ t: "band", a: [94, 24], b: "ha0" }] },
         { torso: 90, legs: [[-90, -90]], arms: [[175, 62]], props: [{ t: "band", a: [94, 24], b: "ha0" }] }],
@@ -180,9 +190,9 @@ const HOWTO = (() => {
         { torso: 90, legs: [[0, -90]], arms: [[95, 92]], anchor: ["hip", [42, 59]], props: [{ t: "seat", at: "hip" }, { t: "db", at: "ha0", front: true }] }],
       cues: ["Hold one dumbbell overhead with both hands.", "Lower it behind the head, elbows pointing up.", "Extend back up; keep the upper arms still."] },
     legRaise: { frames: [
-        { torso: 180, legs: [[4, 0]], arms: [[-2, 0]], anchor: ["hip", [58, 87]] },
-        { torso: 180, legs: [[90, 90, 0]], arms: [[-2, 0]], anchor: ["hip", [58, 87]] }],
-      cues: ["Lie flat, lower back pressed into the floor.", "Raise the straight legs until they point up.", "Lower slowly, stopping just above the floor."] },
+        { torso: 90, legs: [[-92, -96, 0]], arms: [[90, 90]], anchor: ["ha0", [50, -5]], props: [{ t: "line", a: { j: "ha0", d: [-16, 0] }, b: { j: "ha0", d: [16, 0] }, w: 3 }] },
+        { torso: 98, legs: [[2, 2, 90]], arms: [[92, 88]], anchor: ["ha0", [50, -5]], props: [{ t: "line", a: { j: "ha0", d: [-16, 0] }, b: { j: "ha0", d: [16, 0] }, w: 3 }] }],
+      cues: ["Hang from the bar with straight arms, shoulders engaged.", "Raise the straight legs to hip height or higher without swinging.", "Lower slowly to a dead hang."] },
     crunch: { frames: [
         { torso: 180, legs: [[45, -60]], arms: [[-2, 0]], anchor: ["hip", [58, 87]] },
         { torso: 150, legs: [[45, -60]], arms: [[-20, -10]], anchor: ["hip", [58, 87]] }],
@@ -200,9 +210,9 @@ const HOWTO = (() => {
         { torso: 42, legs: [[222, 222]], arms: [[-100, 40]], anchor: ["an0", [22, 86]], props: [{ t: "line", a: { j: "an0", d: [0, 2] }, b: { j: "hip", d: [4, 5] }, w: 2.2 }, { t: "kb", at: "ha0", front: true }] }],
       cues: ["Hips on the pad, weight held at the chest.", "Hinge down with a flat back.", "Raise until the body is in a straight line; don't over-arch."] },
     ql: { frames: [
-        { view: "front", torso: 90, legs: [[-95, -90], [-85, -90]], arms: [[-95, -92], [-85, -88]], props: [{ t: "db", at: "ha0", front: true }] },
-        { view: "front", torso: 108, legs: [[-95, -90], [-85, -90]], arms: [[-90, -90], [-70, -80]], props: [{ t: "db", at: "ha0", front: true }] }],
-      cues: ["Stand tall holding a weight in one hand.", "Bend sideways toward the weight, moving only at the waist.", "Pull back up past upright using the opposite side."] },
+        { torso: -25, legs: [[222, 222], [226, 222]], arms: [[-85, 15]], anchor: ["an0", [22, 86]], props: [{ t: "line", a: { j: "an0", d: [0, 2] }, b: { j: "hip", d: [4, 5] }, w: 2.2 }] },
+        { torso: 42, legs: [[222, 222], [226, 222]], arms: [[-15, 85]], anchor: ["an0", [22, 86]], props: [{ t: "line", a: { j: "an0", d: [0, 2] }, b: { j: "hip", d: [4, 5] }, w: 2.2 }] }],
+      cues: ["Lie sideways on the back-extension bench, hip on the pad, feet stacked.", "Lower the torso sideways toward the floor.", "Raise back up using the side of the waist until the body is in a straight line."] },
     thrust: { frames: [
         { torso: 140, legs: [[35, -92]], arms: [[-15, 40]], anchor: ["an0", [74, 90]], props: [{ t: "seat", at: "neck", dy: 3, w: 16, dx: -2 }, { t: "plate", at: "hip", front: true }] },
         { torso: 176, legs: [[2, -88]], arms: [[-15, 20]], anchor: ["an0", [74, 90]], props: [{ t: "seat", at: "neck", dy: 3, w: 16, dx: -2 }, { t: "plate", at: "hip", front: true }] }],
@@ -249,7 +259,7 @@ const HOWTO = (() => {
 
   return {
     has: name => !!NAMES[name],
-    get: name => { const m = M[NAMES[name]]; return m && { svgs: m.frames.map(draw), cues: m.cues }; },
+    get: name => { const m = M[NAMES[name]]; return m && { svgs: m.frames.map(draw), cues: m.cues, labels: m.labels }; },
     all: () => Object.keys(M).map(k => ({ key: k, svgs: M[k].frames.map(draw) })),
     names: NAMES, moves: M,
   };

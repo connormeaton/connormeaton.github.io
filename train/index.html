@@ -179,15 +179,14 @@ hannah: { name: "Hannah", sub: "3 Day Full Body", days: [
     ["Superset A2", "Pull-Ups", "3", "AMRAP", "Scale with assist or negatives to stay productive", "60–90s"],
     ["Superset B1", "Back Extension", "3", "8–12", "Hold a 30 or 50 lb KB", "60s"],
     ["Superset B2", "DB Overhead Press", "3", "8–12", "10 or 25 lb DBs", "60s"],
-    ["Superset C1", "Ring Pushups", "3", "8–12", "Standard ring pushups", "45–60s"],
-    ["Superset C2", "QL Bend", "2", "up to 10 / side", "Focus on full range", "45–60s"],
-    ["Superset C3", "Calf & Tib Burnout", "1-2", "12–15", "Rounds", "45–60s"],
+    ["Superset C1", "QL Bend", "2", "up to 10 / side", "Capped at 10/side; full range", "45–60s"],
+    ["Superset C2", "Calf & Tib Burnout", "1-2", "12–15", "Rounds", "45–60s"],
   ]},
   { title: "Wednesday", sub: "RDL | Squat", ex: [
     ["Superset A1", "Kettlebell RDL", "3", "6–8", "30 or 50 lb KB", "60–90s"],
     ["Superset A2", "Single-Arm DB Row", "3", "8–12", "25 or 40 lb DB, braced on bench", "60–90s"],
     ["Superset B1", "Barbell Back Squat", "3", "6–8", "In the squat rack", "60–90s"],
-    ["Superset B2", "DB Lateral Raise", "3", "12–15", "Strict, 5 or 10 lb DBs", "60–90s"],
+    ["Superset B2", "DB Lateral Raise", "3", "12–15", "Only lateral raise day of the week; 5 or 10 lb DBs", "60–90s"],
     ["Superset C1", "Leg Raise", "3", "12–15", "", "30–60s"],
     ["Superset C2", "Calf & Tib Burnout", "1-2", "12–15", "Rounds", "30–60s"],
   ]},
@@ -196,7 +195,7 @@ hannah: { name: "Hannah", sub: "3 Day Full Body", days: [
     ["Superset A2", "Incline DB Press", "3", "8–12", "25 or 40 lb DBs", "60–90s"],
     ["Superset B1", "Single-Leg RDL", "3", "8–12 / side", "30 or 50 lb KB", "60s"],
     ["Superset B2", "Ring Rows", "3", "8–12", "Rings set at rowing height", "60s"],
-    ["Superset C1", "DB Lateral Raise", "3", "12–15", "", "45–60s"],
+    ["Superset C1", "Rear Delt Fly", "3", "12–15", "", "45–60s"],
     ["Superset C2", "Plank", "3", "30–45s", "", "45–60s"],
     ["Superset C3", "Ankle & Calf Burnout", "1-2", "12–15", "Rounds", "45–60s"],
   ]},
@@ -303,7 +302,7 @@ document.addEventListener("visibilitychange", () => {
 function showHow(d, e) {
   const name = PLAN[d].ex[e][1], h = HOWTO.get(name);
   if (!h) return;
-  const labels = h.svgs.length > 1 ? ["start", "finish"] : ["hold"];
+  const labels = h.labels || (h.svgs.length > 1 ? ["start", "finish"] : ["hold"]);
   document.querySelector("#sheet .panel").innerHTML = `<button class="close" onclick="hideHow()">close</button>
     <h3>${esc(name)}</h3>
     <div class="figs">${h.svgs.map((s, i) => `<div class="fig">${s}${labels[i]}</div>`).join('<div class="arrow">→</div>')}</div>
