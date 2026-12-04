@@ -38,6 +38,26 @@
   .who .chev { position: absolute; right: 4px; top: 50%; width: 8px; height: 8px; margin-top: -6px; pointer-events: none;
                border-right: 1.5px solid var(--accent); border-bottom: 1.5px solid var(--accent); transform: rotate(45deg); }
   .rest { text-transform: none; letter-spacing: 0; font-style: italic; font-weight: 400; color: var(--faint); font-size: 14px; }
+  .card { position: relative; }
+  .how { position: absolute; top: 14px; right: 14px; background: none; border: 1px solid var(--rule); border-radius: 999px;
+         color: var(--soft); font-size: 14px; font-style: italic; padding: 3px 12px 4px; }
+  #sheet { position: fixed; inset: 0; z-index: 20; background: rgba(43,34,28,.35); display: none;
+           align-items: flex-end; justify-content: center; }
+  #sheet.open { display: flex; }
+  #sheet .panel { background: var(--card); width: 100%; max-width: 520px; border-radius: 24px 24px 0 0;
+                  padding: 20px 22px calc(24px + env(safe-area-inset-bottom)); max-height: 90vh; overflow-y: auto;
+                  box-shadow: 0 -4px 24px rgba(0,0,0,.15); }
+  #sheet h3 { font-size: 23px; font-weight: 500; margin: 0 0 12px; padding-right: 60px; }
+  #sheet .figs { display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--rule);
+                 border-radius: 16px; padding: 10px 8px 4px; }
+  #sheet .fig { flex: 1; text-align: center; font-size: 13px; color: var(--faint); font-style: italic; }
+  #sheet .fig svg { width: 100%; display: block; }
+  #sheet .arrow { color: var(--faint); font-size: 20px; }
+  #sheet ol { margin: 16px 0 4px; padding-left: 22px; }
+  #sheet li { margin: 6px 0; font-size: 17px; color: var(--ink); }
+  #sheet li::marker { color: var(--accent); }
+  #sheet .close { position: absolute; right: 18px; top: 18px; background: none; border: none; color: var(--soft);
+                  font-size: 15px; font-style: italic; padding: 4px; }
   .bar { color: var(--accent); font-weight: 400; opacity: .7; padding: 0 .1em; }
   header.home { border-bottom: 1px solid var(--rule); }
   .hdr { position: sticky; top: 0; z-index: 5; background: var(--paper); padding-bottom: 10px; }
@@ -63,7 +83,7 @@
           box-shadow: 0 2px 10px var(--shadow); }
   .card.done { opacity: .5; }
   .card.ss { border-left: 4px solid var(--ss); }
-  .block { font-size: 12px; text-transform: uppercase; letter-spacing: 2.2px; color: var(--accent); font-weight: 600; }
+  .block { padding-right: 78px; font-size: 12px; text-transform: uppercase; letter-spacing: 2.2px; color: var(--accent); font-weight: 600; }
   .name { font-size: 23px; font-weight: 500; margin: 4px 0 2px; }
   .rx { font-size: 17px; color: var(--soft); }
   .rx b { color: var(--ink); font-weight: 400; }
@@ -98,12 +118,14 @@
 </head>
 <body>
 <div id="app"></div>
+<div id="sheet" onclick="if (event.target === this) hideHow()"><div class="panel" style="position:relative"></div></div>
 <div id="timer">
   <button class="tbtn" onclick="startTimer(30)">0:30</button>
   <button class="tbtn" onclick="startTimer(60)">1:00</button>
   <button class="tbtn" onclick="startTimer(180)">3:00</button>
   <div class="clock" id="clock" onclick="stopTimer()">Rest</div>
 </div>
+<script src="howto.js"></script>
 <script>
 // Training plan from 120226_training.xlsx
 // (rep ranges like "6-9" had been auto-converted to dates by Excel; restored here)
@@ -245,6 +267,7 @@ function render() {
     const ssm = block.match(/^Superset ([A-Z])/);
     const log = state.log[name] || {};
     h += `<div class="card ${nDone >= min ? "done" : ""} ${ssm ? "ss" : ""}" ${ssm ? `style="--ss:${SS_COLORS[ssm[1]] || "#888"}"` : ""}>
+      ${HOWTO.has(name) ? `<button class="how" onclick="showHow(${d},${e})">how to</button>` : ""}
       <div class="block">${esc(block)}${rest ? `<span class="rest"> · rest ${esc(rest)}</span>` : ""}</div>
       <div class="name">${esc(name)}</div>
       <div class="rx"><b>${esc(sets)}</b> sets × <b>${esc(reps)}</b>${/^[\d\-–]+$/.test(reps) ? " reps" : ""}</div>
@@ -277,7 +300,22 @@ function releaseAwake() { try { wakeLock && wakeLock.release(); } catch (e) {} w
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && view.day !== null) keepAwake();
 });
-function handleBack() { if (view.day !== null) { goHome(); return true; } return false; }
+function showHow(d, e) {
+  const name = PLAN[d].ex[e][1], h = HOWTO.get(name);
+  if (!h) return;
+  const labels = h.svgs.length > 1 ? ["start", "finish"] : ["hold"];
+  document.querySelector("#sheet .panel").innerHTML = `<button class="close" onclick="hideHow()">close</button>
+    <h3>${esc(name)}</h3>
+    <div class="figs">${h.svgs.map((s, i) => `<div class="fig">${s}${labels[i]}</div>`).join('<div class="arrow">→</div>')}</div>
+    <ol>${h.cues.map(c => `<li>${esc(c)}</li>`).join("")}</ol>`;
+  document.getElementById("sheet").classList.add("open");
+}
+function hideHow() { document.getElementById("sheet").classList.remove("open"); }
+function handleBack() {
+  if (document.getElementById("sheet").classList.contains("open")) { hideHow(); return true; }
+  if (view.day !== null) { goHome(); return true; }
+  return false;
+}
 
 function toggle(d, e, i) {
   const k = d + "-" + e;
