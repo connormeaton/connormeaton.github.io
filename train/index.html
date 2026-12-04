@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Training</title>
+<meta name="theme-color" content="#f5ecdc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Training">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+  @font-face { font-family: "EB Garamond"; src: url(fonts/EBGaramond.ttf); font-weight: 400 800; font-style: normal; }
+  @font-face { font-family: "EB Garamond"; src: url(fonts/EBGaramond-Italic.ttf); font-weight: 400 800; font-style: italic; }
+  :root { --paper:#f5ecdc; --card:#fdf7ec; --ink:#2b221c; --soft:#685a4c; --faint:#ae9f8b;
+          --rule:#e8dac3; --accent:#7b2f3a; --green:#6f8a68; --on:#fdf7ec;
+          --glow:#fffaf0; --glow0:rgba(255,250,240,0); --deep:#efe1c8; --shadow:rgba(120,85,40,.10); }
+  .x { display: inline-block; width: .8em; height: .8em; background: currentColor; vertical-align: -.02em;
+       -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M43 50L26 3L50 14L74 3L57 50ZM50 43L97 26L86 50L97 74L50 57ZM57 50L74 97L50 86L26 97L43 50ZM50 57L3 74L14 50L3 26L50 43Z'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M43 50L26 3L50 14L74 3L57 50ZM50 43L97 26L86 50L97 74L50 57ZM57 50L74 97L50 86L26 97L43 50ZM50 57L3 74L14 50L3 26L50 43Z'/%3E%3C/svg%3E") center/contain no-repeat; }
+  .orn { display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--accent);
+         margin: 30px 0 6px; font-size: 15px; }
+  .orn::before, .orn::after { content: ""; height: 1px; width: 70px; background: var(--rule); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; color: var(--ink); line-height: 1.45; min-height: 100vh;
+         background: radial-gradient(900px 600px at 20% -10%, var(--glow) 0%, var(--glow0) 60%),
+                     linear-gradient(180deg, var(--paper) 0%, var(--deep) 100%) fixed;
+         font-family: "EB Garamond", "Noto Serif", Georgia, serif; font-size: 17px; }
+  button, input { font-family: inherit; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--paper);
+           padding: 22px 22px 16px; display: flex; align-items: baseline; gap: 12px; }
+  .bar { color: var(--accent); font-weight: 400; opacity: .7; padding: 0 .1em; }
+  header.home { border-bottom: 1px solid var(--rule); }
+  .hdr { position: sticky; top: 0; z-index: 5; background: var(--paper); padding-bottom: 10px; }
+  .hdr header { position: static; }
+  header h1 { font-size: 27px; font-weight: 500; margin: 0; flex: 1; letter-spacing: .2px; }
+  header h1 em { font-style: italic; font-weight: 400; color: var(--accent); font-size: 18px; display: block; margin-top: 2px; }
+  .back { font-size: 22px; background: none; border: none; color: var(--soft); padding: 0 4px 0 0; }
+  main { padding: 10px 22px calc(120px + env(safe-area-inset-bottom)); }
+  body { padding-top: env(safe-area-inset-top); }
+  .eyebrow { font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--faint); margin: 18px 0 6px; }
+  .daybtn { display: block; width: 100%; text-align: left; background: none; border: none;
+            border-bottom: 1px solid var(--rule); padding: 20px 0; color: var(--ink); }
+  .daybtn { padding-left: 24px; position: relative; }
+  .daybtn .x { position: absolute; left: 0; top: 25px; color: var(--accent); font-size: 15px; }
+  .daybtn .t { font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+  .daybtn .t2 { font-size: 24px; font-weight: 500; margin-top: 1px; }
+  .daybtn .s { font-size: 15px; color: var(--faint); font-style: italic; margin-top: 4px; }
+  .tag { font-size: 15px; font-weight: 400; font-style: italic; color: var(--accent); margin-left: 8px;
+         text-transform: none; letter-spacing: 0; }
+  .tag.prog { color: var(--green); }
+  .card { background: var(--card); border: 1px solid var(--rule); border-radius: 20px;
+          padding: 20px 20px 18px; margin: 16px 0; transition: opacity .3s;
+          box-shadow: 0 2px 10px var(--shadow); }
+  .card.done { opacity: .5; }
+  .card.ss { border-left: 4px solid var(--ss); }
+  .block { font-size: 12px; text-transform: uppercase; letter-spacing: 2.2px; color: var(--accent); font-weight: 600; }
+  .name { font-size: 23px; font-weight: 500; margin: 4px 0 2px; }
+  .rx { font-size: 17px; color: var(--soft); }
+  .rx b { color: var(--ink); font-weight: 400; }
+  .note { font-size: 16px; color: var(--soft); font-style: italic; margin-top: 6px; }
+  .sets { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+  .set { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--faint); background: none;
+         color: var(--soft); font-size: 16px; transition: all .15s; }
+  .set.opt { border-style: dashed; }
+  .set.on { background: var(--green); border-color: var(--green); color: var(--on); font-size: 22px; }
+  .row { margin-top: 14px; }
+  .row input { width: 100%; font-size: 17px; background: var(--paper); border: 1px solid var(--rule);
+               color: var(--ink); padding: 10px 16px; border-radius: 999px; outline: none; }
+  .row input:focus { border-color: var(--green); }
+  .row input::placeholder { color: var(--faint); font-style: italic; }
+  .last { font-size: 14px; padding-left: 16px; color: var(--faint); font-style: italic; margin-top: 6px; }
+  .finish { display: block; width: 100%; padding: 16px; font-size: 17px; letter-spacing: 3px; text-transform: uppercase;
+            font-weight: 600; border: none; border-radius: 999px; background: var(--accent); color: var(--on); margin-top: 14px;
+            box-shadow: 0 3px 12px rgba(123,47,58,.25); }
+  .progress { height: 4px; background: var(--rule); margin: 0 22px; border-radius: 4px; overflow: hidden; }
+  .progress div { height: 100%; background: var(--green); border-radius: 4px; transition: width .3s; }
+  #timer { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); background: var(--card); border: 1px solid var(--rule);
+           border-radius: 999px; box-shadow: 0 4px 18px var(--shadow); padding: 6px 12px; display: none; align-items: center; gap: 6px; z-index: 10; }
+  #timer .tbtn { flex: 1; padding: 10px 0; border: none; background: none; color: var(--soft); font-size: 17px; }
+  #timer .clock { flex: 1.5; text-align: center; font-size: 30px; font-variant-numeric: tabular-nums;
+                  color: var(--ink); font-style: italic; }
+  #timer.alarm .clock { color: var(--accent); }
+  .hist { font-size: 16px; color: var(--soft); padding: 8px 0; border-bottom: 1px solid var(--rule); }
+  .hist i { color: var(--faint); }
+  .small { background: none; border: none; color: var(--faint); font-size: 13px; font-style: italic;
+           padding: 14px 0; text-decoration: underline; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="timer">
+  <button class="tbtn" onclick="startTimer(30)">0:30</button>
+  <button class="tbtn" onclick="startTimer(60)">1:00</button>
+  <button class="tbtn" onclick="startTimer(180)">3:00</button>
+  <div class="clock" id="clock" onclick="stopTimer()">Rest</div>
+</div>
+<script>
+// Training plan from 120226_training.xlsx
+// (rep ranges like "6-9" had been auto-converted to dates by Excel; restored here)
+const PLAN = [
+  { title: "Day 1", sub: "Squat | Push", ex: [
+    ["Warm-Up", "Banded Face Pulls", "2-3", "MAX", "Controlled scapular retraction"],
+    ["Main 1", "Back Squat", "3", "6", "Leave 1-2 RIR to protect cardio recovery"],
+    ["Main 2", "Seated Overhead Press", "3", "6-9", "Rest 3-4 min between sets"],
+    ["Superset A1", "Weighted Dips", "2", "8-12", "Keep shoulders packed, avoid rolling forward"],
+    ["Superset A2", "Single-Arm Row", "2", "8-12", "Per arm"],
+    ["Superset B1", "Seated DB Curl", "3", "8-12", "Controlled tempo"],
+    ["Superset B2", "Upright Row (DB or EZ Bar)", "3", "12-16", "Stop around mid-sternum height, elbows lead"],
+    ["Prehab", "Ankle Prehab (Calves / Tibs / Flexion)", "1-2", "15-20 / burn", "Controlled prehab for running & XC skiing"],
+  ]},
+  { title: "Day 2", sub: "Upper Push/Pull | Abs", ex: [
+    ["Warm-Up", "DB Trap 3 Raises", "2-3", "5", "Light/strict scapular control"],
+    ["Main 1", "BB Incline Press", "3", "6-9", "Rest 3-4 min between sets"],
+    ["Main 2", "Pull-Ups", "3", "6-9", "Or max clean reps"],
+    ["Main 3", "Barbell Row", "2-3", "8-10", "45-60 deg torso angle, 1-2 RIR"],
+    ["Superset A1", "Lateral Raise", "3", "12-20", "Strict side-delt tension"],
+    ["Superset A2", "Rear Delt Fly", "2", "12-15", "Pause briefly at squeeze"],
+    ["Superset B1", "EZ Bar Curl", "2-3", "10-14", "Close to failure on final set"],
+    ["Superset B2", "EZ Bar or Tricep Extension", "3", "10-14", "Full stretch & lockout"],
+    ["Abs 1", "Leg Raises", "2", "MAX", "Stop 1-2 reps before hip-flexor grind"],
+    ["Abs 2", "Crunches", "2", "12-15", "Controlled spinal flexion"],
+  ]},
+  { title: "Day 3", sub: "Posterior | Pull", ex: [
+    ["Warm-Up", "Banded Face Pulls", "2-3", "MAX", "Shoulder health & posture prep"],
+    ["Main 1", "BB RDL", "3", "6-9", "Leave 1-2 RIR, use straps if grip limits hinge"],
+    ["Main 2", "Weighted Chin-Ups", "3", "6-9", "Rest 3-4 min between sets"],
+    ["Main 3", "T-Bar Row or Single-Arm Row", "2-3", "8-12", "Controlled squeeze"],
+    ["Trunk", "Weighted Back Extension", "2-3", "10-12", "Controlled hinge, 1-2 RIR"],
+    ["Prehab", "Ankle Prehab (Calves / Tibs / Flexion)", "1-2", "15-20 / burn", "Scale back if calves are tight from cardio"],
+  ]},
+  { title: "Day 4", sub: "ATG Squat | Arms/Shoulders", ex: [
+    ["Warm-Up", "DB Trap 3 Raises", "2-3", "5", "Plus brief ankle/hip mobility"],
+    ["Main 1", "ATG Squat", "3", "6-10", "Controlled depth, 1-2 RIR"],
+    ["Main 2", "DB Incline or Flat Press", "2", "8-12", "Smooth tempo, 1-2 RIR"],
+    ["Main 3", "Lateral Raise Variation", "3", "12-16", "DB, cable, or leaning single-arm"],
+    ["Superset A1", "Pinwheel DB Curl", "2-3", "8-12", "Cross-body neutral grip"],
+    ["Superset A2", "DB Overhead Tricep Extension", "3", "8-12", "Full overhead long-head stretch"],
+    ["Trunk", "QL Bend", "2", "12-15", "Per side, controlled lateral flexion"],
+  ]},
+];
+
+const SS_COLORS = { A: "var(--accent)", B: "var(--green)" };
+const KEY = "trainplan_v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "null") || { checks: {}, log: {}, history: [] };
+// state.checks["d-e"] = [bool...]; state.log["Exercise Name"] = {cur:"", last:""}
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+let view = { day: null };
+
+function sub(t) { return esc(t).replace(/\s*\|\s*/g, ' <span class="bar">|</span> '); }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" })[c]); }
+function setCounts(s) { const p = s.split("-").map(Number); return { min: p[0], max: p[p.length - 1] }; }
+function lastDone(d) { const h = state.history.filter(x => x.day === d); return h.length ? h[h.length - 1].date : null; }
+function nextDay() {
+  if (!state.history.length) return 0;
+  return (state.history[state.history.length - 1].day + 1) % PLAN.length;
+}
+function fmtDate(iso) { const d = new Date(iso); return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }); }
+
+function render() {
+  const app = document.getElementById("app");
+  document.getElementById("timer").style.display = view.day === null ? "none" : "flex";
+  if (view.day === null) {
+    const nd = nextDay();
+    let h = `<header class="home"><h1>Training<em>4 Day Homegym Split</em></h1></header><main>`;
+    PLAN.forEach((p, d) => {
+      const ld = lastDone(d);
+      const inProg = p.ex.some((_, e) => (state.checks[d + "-" + e] || []).some(Boolean));
+      h += `<button class="daybtn ${d === nd ? "next" : ""}" onclick="openDay(${d})"><span class="x"></span>
+        <div class="t">${p.title}${d === nd ? '<span class="tag">— up next</span>' : ""}${inProg ? '<span class="tag prog">— in progress</span>' : ""}</div>
+        <div class="t2">${sub(p.sub)}</div>
+        <div class="s">${p.ex.length} exercises · ${ld ? "last done " + fmtDate(ld) : "not yet begun"}</div></button>`;
+    });
+    if (state.history.length) {
+      h += `<div class="orn"><span class="x"></span></div><div class="eyebrow" style="text-align:center;margin-top:0">Recently</div>`;
+      state.history.slice(-15).reverse().forEach(x => {
+        h += `<div class="hist">${sub(PLAN[x.day].sub)} <i>· ${fmtDate(x.date)}</i></div>`;
+      });
+      h += `<button class="small" onclick="clearHistory()">clear history</button>`;
+    }
+    app.innerHTML = h + `</main>`;
+    return;
+  }
+  const d = view.day, p = PLAN[d];
+  let total = 0, done = 0;
+  let h = `<div class="hdr"><header><button class="back" onclick="goHome()">&#8592;</button><h1>${sub(p.sub)}<em>${p.title}</em></h1></header>
+    <div class="progress"><div id="pbar"></div></div></div><main>`;
+  p.ex.forEach(([block, name, sets, reps, note], e) => {
+    const { min, max } = setCounts(sets);
+    const ck = state.checks[d + "-" + e] || [];
+    const nDone = ck.filter(Boolean).length;
+    total += min; done += Math.min(nDone, min);
+    const ssm = block.match(/^Superset ([A-Z])/);
+    const log = state.log[name] || {};
+    h += `<div class="card ${nDone >= min ? "done" : ""} ${ssm ? "ss" : ""}" ${ssm ? `style="--ss:${SS_COLORS[ssm[1]] || "#888"}"` : ""}>
+      <div class="block">${esc(block)}</div>
+      <div class="name">${esc(name)}</div>
+      <div class="rx"><b>${esc(sets)}</b> sets × <b>${esc(reps)}</b> reps</div>
+      <div class="note">${esc(note)}</div>
+      <div class="sets">`;
+    for (let i = 0; i < max; i++) {
+      h += `<button class="set ${i >= min ? "opt" : ""} ${ck[i] ? "on" : ""}" onclick="toggle(${d},${e},${i})">${ck[i] ? '<span class="x"></span>' : i + 1}</button>`;
+    }
+    h += `</div>
+      <div class="row"><input placeholder="weight & reps — e.g. 185 × 6, 6, 5" value="${esc(log.cur || "")}"
+        oninput="setLog('${esc(name).replace(/'/g, "\\'")}', this.value)"></div>
+      ${log.last ? `<div class="last">last time — ${esc(log.last)}</div>` : ""}
+    </div>`;
+  });
+  h += `<div class="orn"><span class="x"></span></div><button class="finish" onclick="finish(${d})">Finish</button></main>`;
+  app.innerHTML = h;
+  document.getElementById("pbar").style.width = (total ? 100 * done / total : 0) + "%";
+}
+
+function openDay(d) { view.day = d; render(); window.scrollTo(0, 0); keepAwake(); }
+function goHome() { view.day = null; render(); window.scrollTo(0, 0); releaseAwake(); }
+
+// Keep the screen on during a workout (browsers that support it; Android app does this natively)
+let wakeLock = null;
+async function keepAwake() {
+  try { if ("wakeLock" in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => { wakeLock = null; }); } } catch (e) {}
+}
+function releaseAwake() { try { wakeLock && wakeLock.release(); } catch (e) {} wakeLock = null; }
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && view.day !== null) keepAwake();
+});
+function handleBack() { if (view.day !== null) { goHome(); return true; } return false; }
+
+function toggle(d, e, i) {
+  const k = d + "-" + e;
+  const ck = state.checks[k] || [];
+  ck[i] = !ck[i];
+  state.checks[k] = ck;
+  save();
+  const y = window.scrollY;
+  render();
+  window.scrollTo(0, y);
+}
+function setLog(name, v) {
+  state.log[name] = state.log[name] || {};
+  state.log[name].cur = v;
+  save();
+}
+function finish(d) {
+  if (!confirm("Finish " + PLAN[d].title + " and reset its checkmarks?")) return;
+  PLAN[d].ex.forEach(([, name], e) => {
+    delete state.checks[d + "-" + e];
+    const l = state.log[name];
+    if (l && l.cur && l.cur.trim()) { l.last = l.cur.trim(); l.cur = ""; }
+  });
+  state.history.push({ day: d, date: new Date().toISOString() });
+  save();
+  stopTimer();
+  goHome();
+}
+function clearHistory() {
+  if (!confirm("Clear workout history?")) return;
+  state.history = []; save(); render();
+}
+
+// Rest timer
+let tEnd = 0, tInt = null;
+function startTimer(sec) {
+  unlockAudio();
+  tEnd = Date.now() + sec * 1000;
+  document.getElementById("timer").classList.remove("alarm");
+  clearInterval(tInt);
+  tInt = setInterval(tick, 250);
+  tick();
+}
+function tick() {
+  const left = Math.round((tEnd - Date.now()) / 1000);
+  const el = document.getElementById("clock");
+  if (left <= 0) {
+    el.textContent = "Begin";
+    document.getElementById("timer").classList.add("alarm");
+    clearInterval(tInt);
+    try { navigator.vibrate && navigator.vibrate([400, 200, 400]); } catch (e) {}
+    beep();
+    return;
+  }
+  el.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+}
+function stopTimer() {
+  clearInterval(tInt);
+  document.getElementById("clock").textContent = "Rest";
+  document.getElementById("timer").classList.remove("alarm");
+}
+// iPhone only allows sound from an audio context that was started by a tap, so open it on the timer tap
+let audioCtx = null;
+function unlockAudio() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  } catch (e) {}
+}
+function beep() {
+  try {
+    unlockAudio();
+    const ctx = audioCtx;
+    [0, 0.35, 0.7].forEach(t => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.3, ctx.currentTime + t);
+      o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.2);
+    });
+  } catch (e) {}
+}
+
+render();
+
+// Offline support when served from the website (not needed inside the Android app)
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
