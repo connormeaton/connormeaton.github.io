@@ -1,7 +1,7 @@
 // Offline support for the Training web app.
 // The page itself is fetched fresh when online (so plan edits show up right away)
 // and served from cache when offline. Fonts and icons are served from cache.
-const CACHE = "train-20261204133642";
+const CACHE = "train-20261204133953";
 const ASSETS = [
   "./",
   "index.html",
