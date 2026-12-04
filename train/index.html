@@ -17,7 +17,7 @@
   @font-face { font-family: "EB Garamond"; src: url(fonts/EBGaramond-Italic.ttf); font-weight: 400 800; font-style: italic; }
   :root { --paper:#f5ecdc; --card:#fdf7ec; --ink:#2b221c; --soft:#685a4c; --faint:#ae9f8b;
           --rule:#e8dac3; --accent:#7b2f3a; --green:#6f8a68; --on:#fdf7ec;
-          --glow:#fffaf0; --glow0:rgba(255,250,240,0); --deep:#efe1c8; --shadow:rgba(120,85,40,.10); }
+          --glow:#fffaf0; --glow0:rgba(255,250,240,0); --deep:#efe1c8; --shadow:rgba(120,85,40,.10); --tan:#a37a4a; }
   .x { display: inline-block; width: .8em; height: .8em; background: currentColor; vertical-align: -.02em;
        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M43 50L26 3L50 14L74 3L57 50ZM50 43L97 26L86 50L97 74L50 57ZM57 50L74 97L50 86L26 97L43 50ZM50 57L3 74L14 50L3 26L50 43Z'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M43 50L26 3L50 14L74 3L57 50ZM50 43L97 26L86 50L97 74L50 57ZM57 50L74 97L50 86L26 97L43 50ZM50 57L3 74L14 50L3 26L50 43Z'/%3E%3C/svg%3E") center/contain no-repeat; }
   .orn { display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--accent);
@@ -31,6 +31,11 @@
   button, input { font-family: inherit; }
   header { position: sticky; top: 0; z-index: 5; background: var(--paper);
            padding: 22px 22px 16px; display: flex; align-items: baseline; gap: 12px; }
+  .who { display: flex; gap: 4px; align-self: center; }
+  .who button { background: none; border: none; font-size: 16px; color: var(--faint); padding: 6px 8px;
+                border-bottom: 1px solid transparent; }
+  .who button.on { color: var(--accent); border-bottom-color: var(--accent); }
+  .rest { text-transform: none; letter-spacing: 0; font-style: italic; font-weight: 400; color: var(--faint); font-size: 14px; }
   .bar { color: var(--accent); font-weight: 400; opacity: .7; padding: 0 .1em; }
   header.home { border-bottom: 1px solid var(--rule); }
   .hdr { position: sticky; top: 0; z-index: 5; background: var(--paper); padding-bottom: 10px; }
@@ -100,7 +105,9 @@
 <script>
 // Training plan from 120226_training.xlsx
 // (rep ranges like "6-9" had been auto-converted to dates by Excel; restored here)
-const PLAN = [
+// Each exercise: [block, name, sets, reps, note, rest (optional)]
+const PLANS = {
+connor: { name: "Connor", sub: "4 Day Homegym Split", days: [
   { title: "Day 1", sub: "Squat | Push", ex: [
     ["Warm-Up", "Banded Face Pulls", "2-3", "MAX", "Controlled scapular retraction"],
     ["Main 1", "Back Squat", "3", "6", "Leave 1-2 RIR to protect cardio recovery"],
@@ -140,11 +147,49 @@ const PLAN = [
     ["Superset A2", "DB Overhead Tricep Extension", "3", "8-12", "Full overhead long-head stretch"],
     ["Trunk", "QL Bend", "2", "12-15", "Per side, controlled lateral flexion"],
   ]},
-];
+]},
+// From 120426_training_hannah.xlsx
+hannah: { name: "Hannah", sub: "3 Day Full Body", days: [
+  { title: "Monday", sub: "Glute Thrust | Pull-Ups", ex: [
+    ["Superset A1", "Barbell Glute Thrust", "3", "6–8", "", "60–90s"],
+    ["Superset A2", "Pull-Ups", "3", "AMRAP", "Scale with assist or negatives to stay productive", "60–90s"],
+    ["Superset B1", "Back Extension", "3", "8–12", "Hold a 30 or 50 lb KB", "60s"],
+    ["Superset B2", "DB Overhead Press", "3", "8–12", "10 or 25 lb DBs", "60s"],
+    ["Superset C1", "Ring Pushups", "3", "8–12", "Standard ring pushups", "45–60s"],
+    ["Superset C2", "QL Bend", "2", "up to 10 / side", "Focus on full range", "45–60s"],
+    ["Superset C3", "Calf & Tib Burnout", "1-2", "12–15", "Rounds", "45–60s"],
+  ]},
+  { title: "Wednesday", sub: "RDL | Squat", ex: [
+    ["Superset A1", "Kettlebell RDL", "3", "6–8", "30 or 50 lb KB", "60–90s"],
+    ["Superset A2", "Single-Arm DB Row", "3", "8–12", "25 or 40 lb DB, braced on bench", "60–90s"],
+    ["Superset B1", "Barbell Back Squat", "3", "6–8", "In the squat rack", "60–90s"],
+    ["Superset B2", "DB Lateral Raise", "3", "12–15", "Strict, 5 or 10 lb DBs", "60–90s"],
+    ["Superset C1", "Leg Raise", "3", "12–15", "", "30–60s"],
+    ["Superset C2", "Calf & Tib Burnout", "1-2", "12–15", "Rounds", "30–60s"],
+  ]},
+  { title: "Friday", sub: "Split Squat | Incline Press", ex: [
+    ["Superset A1", "Bulgarian Split Squat", "3", "6–8 / side", "Rear foot on adjustable bench; 25 or 40 lb DBs", "60–90s"],
+    ["Superset A2", "Incline DB Press", "3", "8–12", "25 or 40 lb DBs", "60–90s"],
+    ["Superset B1", "Single-Leg RDL", "3", "8–12 / side", "30 or 50 lb KB", "60s"],
+    ["Superset B2", "Ring Rows", "3", "8–12", "Rings set at rowing height", "60s"],
+    ["Superset C1", "DB Lateral Raise", "3", "12–15", "", "45–60s"],
+    ["Superset C2", "Plank", "3", "30–45s", "", "45–60s"],
+    ["Superset C3", "Ankle & Calf Burnout", "1-2", "12–15", "Rounds", "45–60s"],
+  ]},
+]},
+};
 
-const SS_COLORS = { A: "var(--accent)", B: "var(--green)" };
-const KEY = "trainplan_v1";
-let state = JSON.parse(localStorage.getItem(KEY) || "null") || { checks: {}, log: {}, history: [] };
+const SS_COLORS = { A: "var(--accent)", B: "var(--green)", C: "var(--tan)" };
+// Whose plan is showing; each person's progress is saved separately (Connor keeps the original key)
+let who = PLANS[localStorage.getItem("trainplan_who")] ? localStorage.getItem("trainplan_who") : "connor";
+let PLAN, KEY, state;
+function loadPerson(w) {
+  who = w; PLAN = PLANS[w].days;
+  KEY = w === "connor" ? "trainplan_v1" : "trainplan_v1_" + w;
+  state = JSON.parse(localStorage.getItem(KEY) || "null") || { checks: {}, log: {}, history: [] };
+}
+loadPerson(who);
+function switchTo(w) { localStorage.setItem("trainplan_who", w); loadPerson(w); render(); }
 // state.checks["d-e"] = [bool...]; state.log["Exercise Name"] = {cur:"", last:""}
 function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
 let view = { day: null };
@@ -164,7 +209,10 @@ function render() {
   document.getElementById("timer").style.display = view.day === null ? "none" : "flex";
   if (view.day === null) {
     const nd = nextDay();
-    let h = `<header class="home"><h1>Training<em>4 Day Homegym Split</em></h1></header><main>`;
+    let h = `<header class="home"><h1>Training<em>${esc(PLANS[who].sub)}</em></h1>
+      <div class="who">${Object.keys(PLANS).map(k =>
+        `<button class="${k === who ? "on" : ""}" onclick="switchTo('${k}')">${esc(PLANS[k].name)}</button>`).join("")}</div>
+      </header><main>`;
     PLAN.forEach((p, d) => {
       const ld = lastDone(d);
       const inProg = p.ex.some((_, e) => (state.checks[d + "-" + e] || []).some(Boolean));
@@ -187,7 +235,7 @@ function render() {
   let total = 0, done = 0;
   let h = `<div class="hdr"><header><button class="back" onclick="goHome()">&#8592;</button><h1>${sub(p.sub)}<em>${p.title}</em></h1></header>
     <div class="progress"><div id="pbar"></div></div></div><main>`;
-  p.ex.forEach(([block, name, sets, reps, note], e) => {
+  p.ex.forEach(([block, name, sets, reps, note, rest], e) => {
     const { min, max } = setCounts(sets);
     const ck = state.checks[d + "-" + e] || [];
     const nDone = ck.filter(Boolean).length;
@@ -195,10 +243,10 @@ function render() {
     const ssm = block.match(/^Superset ([A-Z])/);
     const log = state.log[name] || {};
     h += `<div class="card ${nDone >= min ? "done" : ""} ${ssm ? "ss" : ""}" ${ssm ? `style="--ss:${SS_COLORS[ssm[1]] || "#888"}"` : ""}>
-      <div class="block">${esc(block)}</div>
+      <div class="block">${esc(block)}${rest ? `<span class="rest"> · rest ${esc(rest)}</span>` : ""}</div>
       <div class="name">${esc(name)}</div>
-      <div class="rx"><b>${esc(sets)}</b> sets × <b>${esc(reps)}</b> reps</div>
-      <div class="note">${esc(note)}</div>
+      <div class="rx"><b>${esc(sets)}</b> sets × <b>${esc(reps)}</b>${/^[\d\-–]+$/.test(reps) ? " reps" : ""}</div>
+      ${note ? `<div class="note">${esc(note)}</div>` : ""}
       <div class="sets">`;
     for (let i = 0; i < max; i++) {
       h += `<button class="set ${i >= min ? "opt" : ""} ${ck[i] ? "on" : ""}" onclick="toggle(${d},${e},${i})">${ck[i] ? '<span class="x"></span>' : i + 1}</button>`;
