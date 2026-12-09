@@ -233,6 +233,12 @@ const HOWTO = (() => {
         { torso: 90, legs: [[-90, -90], [-100, -100]], arms: [[-90, -90]], anchor: ["an0", [50, 90]], props: [{ t: "kb", at: "ha0", front: true }] },
         { torso: 8, legs: [[-85, -95], [188, 188, -90]], arms: [[-90, -90]], anchor: ["an0", [50, 90]], props: [{ t: "kb", at: "ha0", front: true }] }],
       cues: ["Stand on one leg, kettlebell in the opposite hand.", "Hinge forward as the free leg reaches back, hips square.", "Stand back up by squeezing the standing glute."] },
+    nordic: { frames: [
+        { torso: 90, legs: [[-90, 180, 90]], arms: [[-75, 120]], anchor: ["kn0", [42, 88]],
+          props: [{ t: "line", a: { j: "an0", d: [0, -3.5] }, b: { j: "an0", d: [0, 3.5] }, w: 4 }] },
+        { torso: 30, legs: [[-150, 180, 90]], arms: [[-70, -80]], anchor: ["kn0", [42, 88]],
+          props: [{ t: "line", a: { j: "an0", d: [0, -3.5] }, b: { j: "an0", d: [0, 3.5] }, w: 4 }] }],
+      cues: ["Kneel on a pad with the ankles anchored under something solid.", "Keep a straight line from knees to head and lower forward as slowly as you can.", "Catch yourself with your hands, then push back up and repeat."] },
     plank: { frames: [
         { torso: 6, legs: [[186, 186, -90]], arms: [[-90, 0]], anchor: ["el0", [74, 90]] }],
       cues: ["Forearms on the floor, elbows under the shoulders.", "Body in one straight line from head to heels.", "Brace the abs and glutes; breathe and hold."] },
@@ -254,7 +260,7 @@ const HOWTO = (() => {
     "BB RDL": "rdlBB", "Kettlebell RDL": "rdlKB",
     "Weighted Back Extension": "backExt", "Back Extension": "backExt", "QL Bend": "ql",
     "Barbell Glute Thrust": "thrust", "Ring Pushups": "ringPush", "Ring Rows": "ringRow",
-    "Bulgarian Split Squat": "bulgarian", "Single-Leg RDL": "slRdl", "Plank": "plank",
+    "Bulgarian Split Squat": "bulgarian", "Single-Leg RDL": "slRdl", "Plank": "plank", "Nordic Curls": "nordic",
   };
 
   return {
