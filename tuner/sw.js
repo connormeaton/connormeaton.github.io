@@ -1,7 +1,7 @@
 // Offline support for the Tonus web app.
 // The page itself is fetched fresh when online (so plan edits show up right away)
 // and served from cache when offline. Fonts and icons are served from cache.
-const CACHE = "tuner-20261211151852";
+const CACHE = "tuner-20261211152544";
 const ASSETS = [
   "./",
   "index.html",
@@ -15,7 +15,7 @@ const ASSETS = [
 ];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {
@@ -31,7 +31,7 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   if (req.mode === "navigate") {
     e.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: "no-cache" })   // skip the browser's 10-minute page cache: always the newest version when online
         .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put("index.html", copy)); return res; })
         .catch(() => caches.match("index.html"))
     );
