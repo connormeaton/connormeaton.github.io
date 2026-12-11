@@ -1,13 +1,14 @@
 // Offline support for the Tonus web app.
 // The page itself is fetched fresh when online (so plan edits show up right away)
 // and served from cache when offline. Fonts and icons are served from cache.
-const CACHE = "tuner-20261211150616";
+const CACHE = "tuner-20261211151852";
 const ASSETS = [
   "./",
   "index.html",
   "manifest.webmanifest",
   "fonts/EBGaramond.ttf",
   "fonts/EBGaramond-Italic.ttf",
+  "fonts/CinzelDecorative-Regular.ttf",
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",
   "icons/icon-512.png",
