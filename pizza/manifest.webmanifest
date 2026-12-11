@@ -1,6 +1,6 @@
 {
-  "name": "Pizza Dough",
-  "short_name": "Pizza Dough",
+  "name": "Proof",
+  "short_name": "Proof",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
