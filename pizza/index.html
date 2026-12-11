@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Pizza Dough</title>
+<meta name="theme-color" content="#f5ecdc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pizza Dough">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+  @font-face { font-family: "EB Garamond"; src: url(fonts/EBGaramond.ttf); font-weight: 400 800; font-style: normal; }
+  @font-face { font-family: "EB Garamond"; src: url(fonts/EBGaramond-Italic.ttf); font-weight: 400 800; font-style: italic; }
+  :root { --paper:#f5ecdc; --card:#fdf7ec; --ink:#2b221c; --soft:#685a4c; --faint:#ae9f8b;
+          --rule:#e8dac3; --accent:#7b2f3a; --green:#6f8a68; --tan:#a37a4a; --shadow:rgba(120,85,40,.10); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; color: var(--ink); line-height: 1.45; min-height: 100vh; padding-top: env(safe-area-inset-top);
+         background: radial-gradient(900px 600px at 20% -10%, #fffaf0 0%, rgba(255,250,240,0) 60%),
+                     linear-gradient(180deg, var(--paper) 0%, #efe1c8 100%) fixed;
+         font-family: "EB Garamond", "Noto Serif", Georgia, serif; font-size: 17px; }
+  button, input { font-family: inherit; }
+  header { padding: 22px 22px 16px; border-bottom: 1px solid var(--rule); }
+  header h1 { font-size: 27px; font-weight: 500; margin: 0; }
+  header h1 em { font-style: italic; font-weight: 400; color: var(--accent); font-size: 18px; display: block; margin-top: 2px; }
+  main { padding: 18px 22px calc(40px + env(safe-area-inset-bottom)); }
+  .x { display: inline-block; width: .8em; height: .8em; background: currentColor;
+       -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M43 50L26 3L50 14L74 3L57 50ZM50 43L97 26L86 50L97 74L50 57ZM57 50L74 97L50 86L26 97L43 50ZM50 57L3 74L14 50L3 26L50 43Z'/%3E%3C/svg%3E") center/contain no-repeat;
+       mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M43 50L26 3L50 14L74 3L57 50ZM50 43L97 26L86 50L97 74L50 57ZM57 50L74 97L50 86L26 97L43 50ZM50 57L3 74L14 50L3 26L50 43Z'/%3E%3C/svg%3E") center/contain no-repeat; }
+
+  .stepper { display: flex; align-items: center; justify-content: center; gap: 26px; margin: 18px 0 4px; }
+  .step { width: 58px; height: 58px; border-radius: 50%; border: 1px solid var(--faint); background: var(--card);
+          color: var(--accent); font-size: 30px; line-height: 1; box-shadow: 0 2px 8px var(--shadow); }
+  .step:active { background: var(--rule); }
+  .step:disabled { opacity: .35; }
+  .count { text-align: center; min-width: 96px; }
+  .count b { display: block; font-size: 64px; font-weight: 500; line-height: 1; }
+  .count span { font-size: 16px; font-style: italic; color: var(--soft); }
+
+  .card { background: var(--card); border: 1px solid var(--rule); border-radius: 20px; padding: 8px 20px;
+          margin: 22px 0 14px; box-shadow: 0 2px 10px var(--shadow); }
+  .row { display: flex; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  .row:last-child { border-bottom: none; }
+  .row .name { flex: 1; font-size: 21px; }
+  .row .pct { font-size: 14px; font-style: italic; color: var(--faint); margin-right: 14px; }
+  .row .g { font-size: 26px; font-weight: 500; font-variant-numeric: tabular-nums; min-width: 92px; text-align: right; }
+  .row .g small { font-size: 16px; font-weight: 400; color: var(--soft); margin-left: 2px; }
+  .summary { text-align: center; color: var(--soft); font-style: italic; font-size: 16px; }
+  .summary b { color: var(--ink); font-style: normal; font-weight: 500; }
+  .orn { display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--accent);
+         margin: 22px 0 4px; font-size: 14px; }
+  .orn::before, .orn::after { content: ""; height: 1px; width: 70px; background: var(--rule); }
+  .adjust { display: block; margin: 6px auto 0; background: none; border: none; color: var(--accent);
+            font-size: 16px; font-style: italic; padding: 8px; text-decoration: underline; text-underline-offset: 3px; }
+
+  #sheet { position: fixed; inset: 0; z-index: 20; background: rgba(43,34,28,.35); display: none;
+           align-items: flex-end; justify-content: center; }
+  #sheet.open { display: flex; }
+  .panel { position: relative; background: var(--card); width: 100%; max-width: 520px; border-radius: 24px 24px 0 0;
+           padding: 20px 22px calc(24px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 24px rgba(0,0,0,.15); }
+  .panel h3 { font-size: 23px; font-weight: 500; margin: 0 0 6px; }
+  .panel p { margin: 0 0 12px; color: var(--soft); font-style: italic; font-size: 15px; }
+  .field { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .field label { flex: 1; font-size: 18px; }
+  .field input { width: 92px; text-align: right; font-size: 18px; background: var(--paper); border: 1px solid var(--rule);
+                 border-radius: 999px; padding: 7px 14px; color: var(--ink); outline: none; }
+  .field input:focus { border-color: var(--green); }
+  .field .unit { width: 52px; color: var(--soft); font-style: italic; font-size: 15px; }
+  .actions { display: flex; gap: 10px; margin-top: 18px; }
+  .actions button { flex: 1; padding: 14px; border-radius: 999px; font-size: 16px; letter-spacing: 2px; text-transform: uppercase; }
+  .done { background: var(--accent); color: var(--card); border: none; box-shadow: 0 3px 12px rgba(123,47,58,.25); }
+  .reset { background: none; color: var(--soft); border: 1px solid var(--rule); }
+  .close { position: absolute; right: 18px; top: 18px; background: none; border: none; color: var(--soft);
+           font-size: 15px; font-style: italic; padding: 4px; }
+</style>
+</head>
+<body>
+<header><h1>Pizza Dough<em id="sub"></em></h1></header>
+<main>
+  <div class="stepper">
+    <button class="step" id="minus" onclick="setPizzas(pizzas - 1)" aria-label="fewer pizzas">−</button>
+    <div class="count"><b id="n"></b><span id="nlabel">pizzas</span></div>
+    <button class="step" id="plus" onclick="setPizzas(pizzas + 1)" aria-label="more pizzas">+</button>
+  </div>
+  <div class="card" id="list"></div>
+  <div class="summary" id="summary"></div>
+  <div class="orn"><span class="x"></span></div>
+  <button class="adjust" onclick="openSheet()">adjust ratios</button>
+</main>
+
+<div id="sheet" onclick="if (event.target === this) closeSheet()">
+  <div class="panel">
+    <button class="close" onclick="closeSheet()">close</button>
+    <h3>Ratios</h3>
+    <p>Baker's percentages, relative to the flour.</p>
+    <div class="field"><label for="f_flour">Flour per pizza</label><input id="f_flour" type="number" inputmode="decimal" step="any"><span class="unit">g</span></div>
+    <div class="field"><label for="f_water">Water (hydration)</label><input id="f_water" type="number" inputmode="decimal" step="any"><span class="unit">%</span></div>
+    <div class="field"><label for="f_salt">Salt</label><input id="f_salt" type="number" inputmode="decimal" step="any"><span class="unit">%</span></div>
+    <div class="field"><label for="f_yeast">Instant dry yeast</label><input id="f_yeast" type="number" inputmode="decimal" step="any"><span class="unit">%</span></div>
+    <div class="actions">
+      <button class="reset" onclick="resetRatios()">Reset</button>
+      <button class="done" onclick="saveRatios()">Done</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Base recipe: 500 g flour makes 3 pizzas, 65% hydration.
+const DEFAULTS = { flourPerPizza: 500 / 3, water: 65, salt: 2.5, yeast: 0.5 };
+const KEY = "pizzadough_v1";
+const MIN = 1, MAX = 30;
+
+const saved = JSON.parse(localStorage.getItem(KEY) || "null") || {};
+let pizzas = saved.pizzas || 3;
+let R = Object.assign({}, DEFAULTS, saved.ratios || {});
+function save() { localStorage.setItem(KEY, JSON.stringify({ pizzas, ratios: R })); }
+
+// Grams for a number of pizzas. Water/salt/yeast use the unrounded flour so rounding never compounds.
+function amounts(n, r) {
+  const flour = r.flourPerPizza * n;
+  const water = flour * r.water / 100, salt = flour * r.salt / 100, yeast = flour * r.yeast / 100;
+  return { flour, water, salt, yeast, total: flour + water + salt + yeast, perBall: (flour + water + salt + yeast) / n };
+}
+const whole = g => Math.round(g);
+const tenth = g => (Math.round(g * 10) / 10).toFixed(1).replace(/\.0$/, "");
+const pct = v => (Math.round(v * 100) / 100).toString();
+
+function render() {
+  const a = amounts(pizzas, R);
+  document.getElementById("n").textContent = pizzas;
+  document.getElementById("nlabel").textContent = pizzas === 1 ? "pizza" : "pizzas";
+  document.getElementById("minus").disabled = pizzas <= MIN;
+  document.getElementById("plus").disabled = pizzas >= MAX;
+  document.getElementById("sub").textContent = `${pct(R.water)}% hydration`;
+  const row = (name, p, g) => `<div class="row"><span class="name">${name}</span><span class="pct">${p}%</span><span class="g">${g}<small>g</small></span></div>`;
+  document.getElementById("list").innerHTML =
+    row("Flour", 100, whole(a.flour)) +
+    row("Water", pct(R.water), whole(a.water)) +
+    row("Salt", pct(R.salt), tenth(a.salt)) +
+    row("Yeast", pct(R.yeast), tenth(a.yeast));
+  document.getElementById("summary").innerHTML =
+    `<b>${whole(a.total)} g</b> dough · about <b>${whole(a.perBall)} g</b> per ball`;
+}
+
+function setPizzas(n) { pizzas = Math.min(MAX, Math.max(MIN, n)); save(); render(); }
+
+const FIELDS = { flourPerPizza: "f_flour", water: "f_water", salt: "f_salt", yeast: "f_yeast" };
+let shown = {};
+function openSheet() {
+  shown = { flourPerPizza: tenth(R.flourPerPizza), water: pct(R.water), salt: pct(R.salt), yeast: pct(R.yeast) };
+  for (const k in FIELDS) document.getElementById(FIELDS[k]).value = shown[k];
+  document.getElementById("sheet").classList.add("open");
+}
+function closeSheet() { document.getElementById("sheet").classList.remove("open"); }
+function saveRatios() {
+  const num = id => parseFloat(document.getElementById(id).value);
+  const next = { flourPerPizza: num("f_flour"), water: num("f_water"), salt: num("f_salt"), yeast: num("f_yeast") };
+  // keep the exact value when a field wasn't changed (the panel shows rounded numbers); ignore blanks/invalid
+  for (const k in next) {
+    const unchanged = document.getElementById(FIELDS[k]).value === shown[k];
+    if (unchanged || !(next[k] >= 0) || (k === "flourPerPizza" && !(next[k] > 0))) next[k] = R[k];
+  }
+  R = next; save(); render(); closeSheet();
+}
+function resetRatios() { R = Object.assign({}, DEFAULTS); save(); render(); openSheet(); }
+function handleBack() {
+  if (document.getElementById("sheet").classList.contains("open")) { closeSheet(); return true; }
+  return false;
+}
+
+render();
+
+// Offline support when served from the website (not needed inside the Android app)
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
