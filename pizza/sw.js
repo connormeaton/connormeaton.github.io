@@ -1,40 +1,7 @@
-// Offline support for the Proof web app.
-// The page itself is fetched fresh when online (so plan edits show up right away)
-// and served from cache when offline. Fonts and icons are served from cache.
-const CACHE = "pizza-20261211164152";
-const ASSETS = [
-  "./",
-  "index.html",
-  "manifest.webmanifest",
-  "fonts/EBGaramond.ttf",
-  "fonts/EBGaramond-Italic.ttf",
-  "icons/apple-touch-icon.png",
-  "icons/icon-192.png",
-  "icons/icon-512.png",
-];
-
-self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
-});
-
-self.addEventListener("activate", e => {
-  e.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener("fetch", e => {
-  const req = e.request;
-  if (req.method !== "GET") return;
-  if (req.mode === "navigate") {
-    e.respondWith(
-      fetch(req)
-        .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put("index.html", copy)); return res; })
-        .catch(() => caches.match("index.html"))
-    );
-    return;
-  }
-  e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
-});
+// The app moved to /proof/. This replaces the old offline worker: it clears the old cache and removes itself.
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", e => e.waitUntil(
+  caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("pizza-")).map(k => caches.delete(k))))
+    .then(() => self.registration.unregister())
+    .then(() => self.clients.matchAll()).then(cs => cs.forEach(c => c.navigate("/proof/")))
+));
