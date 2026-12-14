@@ -1,7 +1,7 @@
 // Offline support for the Parlour Song web app.
 // The page itself is fetched fresh when online (so plan edits show up right away)
 // and served from cache when offline. Fonts and icons are served from cache.
-const CACHE = "parloursong-20261214162651";
+const CACHE = "parloursong-20261214164028";
 const ASSETS = [
   "./",
   "index.html",
@@ -37,5 +37,9 @@ self.addEventListener("fetch", e => {
     );
     return;
   }
-  e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
+  // everything else from the cache; the sound recordings are cached the first time they're used
+  e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
+    if (res.ok && req.url.includes("/samples/")) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+    return res;
+  })));
 });
