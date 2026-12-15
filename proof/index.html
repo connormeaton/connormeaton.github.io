@@ -28,9 +28,10 @@
   :root { --paper:#f5ecdc; --card:#fdf7ec; --ink:#2b221c; --soft:#685a4c; --faint:#ae9f8b;
           --rule:#e8dac3; --accent:#7b2f3a; --green:#6f8a68; --tan:#a37a4a; --shadow:rgba(120,85,40,.10);
           --glow:#fffaf0; --glow0:rgba(255,250,240,0); --paper2:#efe1c8; --scrim:rgba(43,34,28,.35); --press:#e8dac3; color-scheme: light; }
-  [data-theme="dark"] { --paper:#1d1814; --card:#27201a; --ink:#f0e6d6; --soft:#b9a892; --faint:#85765f;
-          --rule:#3a2f26; --accent:#d98c93; --green:#93ad8a; --tan:#c49a68; --shadow:rgba(0,0,0,.35);
-          --glow:#2c231b; --glow0:rgba(44,35,27,0); --paper2:#14100d; --scrim:rgba(0,0,0,.55); --press:#3a2f26; color-scheme: dark; }
+  /* dark: warm charcoal with an ember accent */
+  [data-theme="dark"] { --paper:#1b1715; --card:#25201c; --ink:#f1e8da; --soft:#b8aa98; --faint:#7d7063;
+          --rule:#362e28; --accent:#e08a4c; --green:#93ad8a; --tan:#c49a68; --shadow:rgba(0,0,0,.35);
+          --glow:#2a231e; --glow0:rgba(42,35,30,0); --paper2:#120f0d; --scrim:rgba(0,0,0,.55); --press:#362e28; color-scheme: dark; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; color: var(--ink); line-height: 1.45; min-height: 100vh; padding-top: env(safe-area-inset-top);
          background: radial-gradient(900px 600px at 20% -10%, var(--glow) 0%, var(--glow0) 60%),
@@ -94,7 +95,7 @@
   .about li b { flex: none; width: 24px; padding-top: 3px; }
   .about li svg { width: 20px; height: 20px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   #about .panel .about p { color: var(--ink); font-style: normal; font-size: 17px; }
-  #about .panel .about p.credits { font-size: 14.5px; color: var(--soft); line-height: 1.5; }
+  #about .panel .about p.credits { font-size: 14px; color: var(--soft); line-height: 1.5; margin-top: 14px; text-align: center; }
   .support { text-align: center; margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--faint); }
   main .support { margin-top: 30px; }
   main .support:empty { display: none; }
@@ -230,22 +231,16 @@ const supportBlock = () => SUPPORT_URL ? `<p>Proof is free. If it’s made you a
 const ABOUT_ICONS = {
   count: `<circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/>`,
   ratio: `<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>`,
-  theme: `<path d="M12 3a9 9 0 1 0 0 18z" fill="currentColor"/><circle cx="12" cy="12" r="9"/>`,
 };
 function openAbout() {
   const li = (k, t) => `<li><b><svg viewBox="0 0 24 24">${ABOUT_ICONS[k]}</svg></b><span>${t}</span></li>`;
   document.getElementById("aboutBody").innerHTML = `
-    <p class="lead">Tell Proof how many pizzas you’re making, and it weighs out the dough for you.</p>
-    <h4>How to use it</h4>
+    <p class="lead">Choose how many pizzas, and Proof weighs out the dough.</p>
     <ul>
-      ${li("count", "Use − and + to choose the number of pizzas. The flour, water, salt and yeast change to match, in grams.")}
-      ${li("ratio", "<i>Adjust ratios</i> sets the flour for each pizza, the hydration, the salt and the yeast. Proof remembers them.")}
-      ${li("theme", "The button in the corner switches between light and dark, or follows your phone.")}
+      ${li("count", "− and + set the number of pizzas.")}
+      ${li("ratio", "<i>Adjust ratios</i> changes the flour per pizza, hydration, salt and yeast.")}
     </ul>
-    <h4>Baker’s percentages</h4>
-    <p>Everything is measured against the flour, which counts as 100%. At 65% hydration, 500 g of flour takes 325 g of water. A wetter dough (70% and up) is airier but harder to shape; salt at 2–3% and a little yeast round it out.</p>
-    <h4>With thanks</h4>
-    <p class="credits">Fonts: Oswald and DM Sans (SIL Open Font License).</p>
+    <p class="credits">Fonts: Oswald, DM Sans (OFL).</p>
     ${SUPPORT_URL ? `<div class="support">${supportBlock()}</div>` : ""}`;
   document.getElementById("about").classList.add("open");
 }
@@ -273,7 +268,7 @@ function applyTheme() {
   const dark = themePref === "dark" || (themePref === "auto" && systemDark());
   document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", dark ? "#1d1814" : "#f5ecdc");
+  if (meta) meta.setAttribute("content", dark ? "#1b1715" : "#f5ecdc");
   if (window.ProofAndroid) ProofAndroid.setDark(dark);
   document.getElementById("theme").innerHTML = ICONS[themePref] + themePref;
 }
