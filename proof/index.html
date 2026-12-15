@@ -12,18 +12,34 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
+<script id="early">
+// Set the colour scheme before first paint (same rules as applyTheme below).
+(function () {
+  var pref = localStorage.getItem("proof_theme") || "auto";
+  var sys = window.ProofAndroid ? ProofAndroid.isNight() : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.setAttribute("data-theme", pref === "dark" || (pref === "auto" && sys) ? "dark" : "light");
+})();
+</script>
 <style>
   @font-face { font-family: "EB Garamond"; src: url(fonts/EBGaramond.ttf); font-weight: 400 800; font-style: normal; }
   @font-face { font-family: "EB Garamond"; src: url(fonts/EBGaramond-Italic.ttf); font-weight: 400 800; font-style: italic; }
   :root { --paper:#f5ecdc; --card:#fdf7ec; --ink:#2b221c; --soft:#685a4c; --faint:#ae9f8b;
-          --rule:#e8dac3; --accent:#7b2f3a; --green:#6f8a68; --tan:#a37a4a; --shadow:rgba(120,85,40,.10); }
+          --rule:#e8dac3; --accent:#7b2f3a; --green:#6f8a68; --tan:#a37a4a; --shadow:rgba(120,85,40,.10);
+          --glow:#fffaf0; --glow0:rgba(255,250,240,0); --paper2:#efe1c8; --scrim:rgba(43,34,28,.35); --press:#e8dac3; color-scheme: light; }
+  [data-theme="dark"] { --paper:#1d1814; --card:#27201a; --ink:#f0e6d6; --soft:#b9a892; --faint:#85765f;
+          --rule:#3a2f26; --accent:#d98c93; --green:#93ad8a; --tan:#c49a68; --shadow:rgba(0,0,0,.35);
+          --glow:#2c231b; --glow0:rgba(44,35,27,0); --paper2:#14100d; --scrim:rgba(0,0,0,.55); --press:#3a2f26; color-scheme: dark; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; color: var(--ink); line-height: 1.45; min-height: 100vh; padding-top: env(safe-area-inset-top);
-         background: radial-gradient(900px 600px at 20% -10%, #fffaf0 0%, rgba(255,250,240,0) 60%),
-                     linear-gradient(180deg, var(--paper) 0%, #efe1c8 100%) fixed;
+         background: radial-gradient(900px 600px at 20% -10%, var(--glow) 0%, var(--glow0) 60%),
+                     linear-gradient(180deg, var(--paper) 0%, var(--paper2) 100%) fixed; background-color: var(--paper);
          font-family: "EB Garamond", "Noto Serif", Georgia, serif; font-size: 17px; }
   button, input { font-family: inherit; }
-  header { padding: 22px 22px 16px; border-bottom: 1px solid var(--rule); }
+  header { padding: 22px 22px 16px; border-bottom: 1px solid var(--rule); display: flex; align-items: flex-start; }
+  header h1 { flex: 1; }
+  #theme { background: none; border: 1px solid var(--rule); border-radius: 999px; color: var(--soft); font-size: 14px;
+           font-style: italic; padding: 6px 12px 6px 10px; margin-top: 4px; display: flex; align-items: center; gap: 6px; }
+  #theme svg { width: 16px; height: 16px; fill: var(--accent); }
   header h1 { font-size: 27px; font-weight: 500; margin: 0; }
   header h1 em { font-style: italic; font-weight: 400; color: var(--accent); font-size: 18px; display: block; margin-top: 2px; }
   main { padding: 18px 22px calc(40px + env(safe-area-inset-bottom)); }
@@ -34,7 +50,7 @@
   .stepper { display: flex; align-items: center; justify-content: center; gap: 26px; margin: 18px 0 4px; }
   .step { width: 58px; height: 58px; border-radius: 50%; border: 1px solid var(--faint); background: var(--card);
           color: var(--accent); font-size: 30px; line-height: 1; box-shadow: 0 2px 8px var(--shadow); }
-  .step:active { background: var(--rule); }
+  .step:active { background: var(--press); }
   .step:disabled { opacity: .35; }
   .count { text-align: center; min-width: 96px; }
   .count b { display: block; font-size: 64px; font-weight: 500; line-height: 1; }
@@ -56,7 +72,7 @@
   .adjust { display: block; margin: 6px auto 0; background: none; border: none; color: var(--accent);
             font-size: 16px; font-style: italic; padding: 8px; text-decoration: underline; text-underline-offset: 3px; }
 
-  #sheet { position: fixed; inset: 0; z-index: 20; background: rgba(43,34,28,.35); display: none;
+  #sheet { position: fixed; inset: 0; z-index: 20; background: var(--scrim); display: none;
            align-items: flex-end; justify-content: center; }
   #sheet.open { display: flex; }
   .panel { position: relative; background: var(--card); width: 100%; max-width: 520px; border-radius: 24px 24px 0 0;
@@ -78,7 +94,7 @@
 </style>
 </head>
 <body>
-<header><h1>Proof<em id="sub"></em></h1></header>
+<header><h1>Proof<em id="sub"></em></h1><button id="theme" onclick="cycleTheme()" aria-label="colour scheme"></button></header>
 <main>
   <div class="stepper">
     <button class="step" id="minus" onclick="setPizzas(pizzas - 1)" aria-label="fewer pizzas">−</button>
@@ -173,6 +189,34 @@ function handleBack() {
   return false;
 }
 
+// Colour scheme: "auto" follows the phone; tapping the header button cycles auto → light → dark.
+const THEME_KEY = "proof_theme", THEMES = ["auto", "light", "dark"];
+let themePref = THEMES.includes(localStorage.getItem(THEME_KEY)) ? localStorage.getItem(THEME_KEY) : "auto";
+const ICONS = {
+  auto: '<svg viewBox="0 0 16 16"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 1.5v11a5.5 5.5 0 0 1 0-11z"/></svg>',
+  light: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.2"/><path d="M7.3 0h1.4v2.6H7.3zM7.3 13.4h1.4V16H7.3zM0 7.3h2.6v1.4H0zM13.4 7.3H16v1.4h-2.6zM2 3l1-1 1.9 1.9-1 1zM11.1 12.1l1-1L14 13l-1 1zM2 13l1.9-1.9 1 1L3 14zM11.1 3.9 13 2l1 1-1.9 1.9z"/></svg>',
+  dark: '<svg viewBox="0 0 16 16"><path d="M10.5 1.2A6.8 6.8 0 1 0 14.8 11 5.6 5.6 0 0 1 10.5 1.2z"/></svg>',
+};
+function systemDark() {
+  if (window.ProofAndroid) return ProofAndroid.isNight();
+  return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+}
+function applyTheme() {
+  const dark = themePref === "dark" || (themePref === "auto" && systemDark());
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", dark ? "#1d1814" : "#f5ecdc");
+  if (window.ProofAndroid) ProofAndroid.setDark(dark);
+  document.getElementById("theme").innerHTML = ICONS[themePref] + themePref;
+}
+function cycleTheme() {
+  themePref = THEMES[(THEMES.indexOf(themePref) + 1) % THEMES.length];
+  localStorage.setItem(THEME_KEY, themePref); applyTheme();
+}
+window.onSystemThemeChange = applyTheme;   // called by the Android app when the phone switches light/dark
+if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", applyTheme);
+
+applyTheme();
 render();
 
 // Offline support when served from the website (not needed inside the Android app)
