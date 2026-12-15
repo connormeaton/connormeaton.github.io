@@ -1,7 +1,7 @@
 // Offline support for the Parlour Song web app.
 // The page itself is fetched fresh when online (so plan edits show up right away)
 // and served from cache when offline. Fonts and icons are served from cache.
-const CACHE = "parloursong-20261215113412";
+const CACHE = "parloursong-20261215123836";
 const ASSETS = [
   "./",
   "index.html",
@@ -9,9 +9,14 @@ const ASSETS = [
   "fonts/EBGaramond.ttf",
   "fonts/EBGaramond-Italic.ttf",
   "fonts/CinzelDecorative-Regular.ttf",
+  "fonts/PinyonScript-Regular.ttf",
+  "img/hearth_light.webp",
+  "img/hearth_dark.webp",
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",
   "icons/icon-512.png",
+  "icons/icon-maskable-512.png",
+  "icons/icon-dark-192.png",
 ];
 
 self.addEventListener("install", e => {
