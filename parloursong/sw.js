@@ -1,7 +1,7 @@
 // Offline support for the Parlour Song web app.
 // The page itself is fetched fresh when online (so plan edits show up right away)
 // and served from cache when offline. Fonts and icons are served from cache.
-const CACHE = "parloursong-20261214203113";
+const CACHE = "parloursong-20261215105804";
 const ASSETS = [
   "./",
   "index.html",
