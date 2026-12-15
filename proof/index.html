@@ -21,8 +21,10 @@
 })();
 </script>
 <style>
-  @font-face { font-family: "EB Garamond"; src: url(fonts/EBGaramond.ttf); font-weight: 400 800; font-style: normal; }
-  @font-face { font-family: "EB Garamond"; src: url(fonts/EBGaramond-Italic.ttf); font-weight: 400 800; font-style: italic; }
+  /* Oswald for the name and the numbers, DM Sans for everything else (both SIL Open Font License) */
+  @font-face { font-family: "Oswald"; src: url(fonts/Oswald.ttf); font-weight: 200 700; }
+  @font-face { font-family: "DM Sans"; src: url(fonts/DMSans.ttf); font-weight: 100 1000; font-style: normal; }
+  @font-face { font-family: "DM Sans"; src: url(fonts/DMSans-Italic.ttf); font-weight: 100 1000; font-style: italic; }
   :root { --paper:#f5ecdc; --card:#fdf7ec; --ink:#2b221c; --soft:#685a4c; --faint:#ae9f8b;
           --rule:#e8dac3; --accent:#7b2f3a; --green:#6f8a68; --tan:#a37a4a; --shadow:rgba(120,85,40,.10);
           --glow:#fffaf0; --glow0:rgba(255,250,240,0); --paper2:#efe1c8; --scrim:rgba(43,34,28,.35); --press:#e8dac3; color-scheme: light; }
@@ -33,15 +35,17 @@
   body { margin: 0; color: var(--ink); line-height: 1.45; min-height: 100vh; padding-top: env(safe-area-inset-top);
          background: radial-gradient(900px 600px at 20% -10%, var(--glow) 0%, var(--glow0) 60%),
                      linear-gradient(180deg, var(--paper) 0%, var(--paper2) 100%) fixed; background-color: var(--paper);
-         font-family: "EB Garamond", "Noto Serif", Georgia, serif; font-size: 17px; }
+         font-family: "DM Sans", system-ui, sans-serif; font-size: 16px; }
+  header h1, .count b, .row .g, .panel h3 { font-family: "Oswald", "DM Sans", sans-serif; font-weight: 500; }
   button, input { font-family: inherit; }
   header { padding: 22px 22px 16px; border-bottom: 1px solid var(--rule); display: flex; align-items: flex-start; }
   header h1 { flex: 1; }
   #theme { background: none; border: 1px solid var(--rule); border-radius: 999px; color: var(--soft); font-size: 14px;
            font-style: italic; padding: 6px 12px 6px 10px; margin-top: 4px; display: flex; align-items: center; gap: 6px; }
   #theme svg { width: 16px; height: 16px; fill: var(--accent); }
-  header h1 { font-size: 27px; font-weight: 500; margin: 0; }
-  header h1 em { font-style: italic; font-weight: 400; color: var(--accent); font-size: 18px; display: block; margin-top: 2px; }
+  header h1 { font-size: 30px; font-weight: 500; margin: 0; text-transform: uppercase; letter-spacing: .08em; line-height: 1.1; }
+  header h1 em { font-family: "DM Sans", sans-serif; font-style: italic; font-weight: 400; color: var(--accent); font-size: 15px;
+                 display: block; margin-top: 4px; text-transform: none; letter-spacing: 0; }
   main { padding: 18px 22px calc(40px + env(safe-area-inset-bottom)); }
   .x { display: inline-block; width: .8em; height: .8em; background: currentColor;
        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M43 50L26 3L50 14L74 3L57 50ZM50 43L97 26L86 50L97 74L50 57ZM57 50L74 97L50 86L26 97L43 50ZM50 57L3 74L14 50L3 26L50 43Z'/%3E%3C/svg%3E") center/contain no-repeat;
@@ -60,7 +64,7 @@
           margin: 22px 0 14px; box-shadow: 0 2px 10px var(--shadow); }
   .row { display: flex; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--rule); }
   .row:last-child { border-bottom: none; }
-  .row .name { flex: 1; font-size: 21px; }
+  .row .name { flex: 1; font-size: 19px; font-weight: 500; }
   .row .pct { font-size: 14px; font-style: italic; color: var(--faint); margin-right: 14px; }
   .row .g { font-size: 26px; font-weight: 500; font-variant-numeric: tabular-nums; min-width: 92px; text-align: right; }
   .row .g small { font-size: 16px; font-weight: 400; color: var(--soft); margin-left: 2px; }
@@ -92,6 +96,9 @@
   #about .panel .about p { color: var(--ink); font-style: normal; font-size: 17px; }
   #about .panel .about p.credits { font-size: 14.5px; color: var(--soft); line-height: 1.5; }
   .support { text-align: center; margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--faint); }
+  main .support { margin-top: 30px; }
+  main .support:empty { display: none; }
+  .support p { color: var(--soft); font-size: 16px; font-style: italic; text-wrap: balance; margin: 0 8px 12px; }
   #about .panel .support p { color: var(--soft); font-size: 16.5px; text-wrap: balance; margin: 0 8px 12px; }
   .supportbtn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; border-radius: 999px; background: var(--accent);
                 color: var(--card); text-decoration: none; font-size: 18px; letter-spacing: .02em; }
@@ -126,6 +133,7 @@
   <div class="summary" id="summary"></div>
   <div class="orn"><span class="x"></span></div>
   <button class="adjust" onclick="openSheet()">adjust ratios</button>
+  <div class="support" id="support"></div>
 </main>
 
 <div id="sheet" onclick="if (event.target === this) closeSheet()">
@@ -217,6 +225,8 @@ function resetRatios() { R = Object.assign({}, DEFAULTS); save(); render(); open
 // ---------- about, and a way to support the app ----------
 // Where "Support this app" goes (the same as the other apps'). Leave empty to hide the button.
 const SUPPORT_URL = "https://paypal.me/connormeaton";
+const supportBlock = () => SUPPORT_URL ? `<p>Proof is free. If it’s made you a good pizza, please consider a donation.</p>
+  <a class="supportbtn" href="${SUPPORT_URL}" target="_blank" rel="noopener">Support this app</a>` : "";
 const ABOUT_ICONS = {
   count: `<circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/>`,
   ratio: `<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>`,
@@ -235,9 +245,8 @@ function openAbout() {
     <h4>Baker’s percentages</h4>
     <p>Everything is measured against the flour, which counts as 100%. At 65% hydration, 500 g of flour takes 325 g of water. A wetter dough (70% and up) is airier but harder to shape; salt at 2–3% and a little yeast round it out.</p>
     <h4>With thanks</h4>
-    <p class="credits">Font: EB Garamond (SIL Open Font License).</p>
-    ${SUPPORT_URL ? `<div class="support"><p>Proof is free. If it’s made you a good pizza, please consider a donation.</p>
-      <a class="supportbtn" href="${SUPPORT_URL}" target="_blank" rel="noopener">Support this app</a></div>` : ""}`;
+    <p class="credits">Fonts: Oswald and DM Sans (SIL Open Font License).</p>
+    ${SUPPORT_URL ? `<div class="support">${supportBlock()}</div>` : ""}`;
   document.getElementById("about").classList.add("open");
 }
 function closeAbout() { document.getElementById("about").classList.remove("open"); }
@@ -276,6 +285,7 @@ window.onSystemThemeChange = applyTheme;   // called by the Android app when the
 if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", applyTheme);
 
 applyTheme();
+document.getElementById("support").innerHTML = supportBlock();
 render();
 
 // Offline support when served from the website (not needed inside the Android app)

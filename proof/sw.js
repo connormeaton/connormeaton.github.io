@@ -1,13 +1,14 @@
 // Offline support for the Proof web app.
 // The page itself is fetched fresh when online (so plan edits show up right away)
 // and served from cache when offline. Fonts and icons are served from cache.
-const CACHE = "proof-20261215160713";
+const CACHE = "proof-20261215161227";
 const ASSETS = [
   "./",
   "index.html",
   "manifest.webmanifest",
-  "fonts/EBGaramond.ttf",
-  "fonts/EBGaramond-Italic.ttf",
+  "fonts/Oswald.ttf",
+  "fonts/DMSans.ttf",
+  "fonts/DMSans-Italic.ttf",
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",
   "icons/icon-512.png",
