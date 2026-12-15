@@ -72,9 +72,30 @@
   .adjust { display: block; margin: 6px auto 0; background: none; border: none; color: var(--accent);
             font-size: 16px; font-style: italic; padding: 8px; text-decoration: underline; text-underline-offset: 3px; }
 
-  #sheet { position: fixed; inset: 0; z-index: 20; background: var(--scrim); display: none;
+  #sheet, #about { position: fixed; inset: 0; z-index: 20; background: var(--scrim); display: none;
            align-items: flex-end; justify-content: center; }
-  #sheet.open { display: flex; }
+  #sheet.open, #about.open { display: flex; }
+  #about .panel { max-height: 86vh; overflow-y: auto; }
+  #info { background: none; border: 1px solid var(--rule); border-radius: 50%; width: 34px; height: 34px; padding: 0; margin: 4px 8px 0 0;
+          display: grid; place-items: center; }
+  #info svg { width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; }
+  /* about, in a bottom sheet (as in Parlour Song and Sarum Schola) */
+  .about { font-size: 17px; line-height: 1.45; }
+  .about p { margin: 0 0 6px; }
+  #about .panel p.lead { text-wrap: balance; font-size: 19px; text-align: center; margin: 14px 6px 14px; color: var(--ink); font-style: normal; }
+  .about h4 { font-weight: 500; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 18px 0 8px; }
+  .about ul { list-style: none; margin: 0; padding: 0; }
+  .about li { display: flex; gap: 12px; align-items: flex-start; padding: 6px 0; border-top: 1px solid var(--rule); }
+  .about li:first-child { border-top: none; }
+  .about li b { flex: none; width: 24px; padding-top: 3px; }
+  .about li svg { width: 20px; height: 20px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #about .panel .about p { color: var(--ink); font-style: normal; font-size: 17px; }
+  #about .panel .about p.credits { font-size: 14.5px; color: var(--soft); line-height: 1.5; }
+  .support { text-align: center; margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--faint); }
+  #about .panel .support p { color: var(--soft); font-size: 16.5px; text-wrap: balance; margin: 0 8px 12px; }
+  .supportbtn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; border-radius: 999px; background: var(--accent);
+                color: var(--card); text-decoration: none; font-size: 18px; letter-spacing: .02em; }
+  .supportbtn:active { transform: scale(.96); }
   .panel { position: relative; background: var(--card); width: 100%; max-width: 520px; border-radius: 24px 24px 0 0;
            padding: 20px 22px calc(24px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 24px rgba(0,0,0,.15); }
   .panel h3 { font-size: 23px; font-weight: 500; margin: 0 0 6px; }
@@ -94,7 +115,7 @@
 </style>
 </head>
 <body>
-<header><h1>Proof<em id="sub"></em></h1><button id="theme" onclick="cycleTheme()" aria-label="colour scheme"></button></header>
+<header><h1>Proof<em id="sub"></em></h1><button id="info" onclick="openAbout()" aria-label="about Proof"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button><button id="theme" onclick="cycleTheme()" aria-label="colour scheme"></button></header>
 <main>
   <div class="stepper">
     <button class="step" id="minus" onclick="setPizzas(pizzas - 1)" aria-label="fewer pizzas">−</button>
@@ -120,6 +141,15 @@
       <button class="reset" onclick="resetRatios()">Reset</button>
       <button class="done" onclick="saveRatios()">Done</button>
     </div>
+  </div>
+</div>
+
+<div id="about" onclick="if (event.target === this) closeAbout()">
+  <div class="panel">
+    <button class="close" onclick="closeAbout()">close</button>
+    <h3>About Proof</h3>
+    <p>a pizza dough calculator</p>
+    <div class="about" id="aboutBody"></div>
   </div>
 </div>
 
@@ -184,7 +214,36 @@ function saveRatios() {
   R = next; save(); render(); closeSheet();
 }
 function resetRatios() { R = Object.assign({}, DEFAULTS); save(); render(); openSheet(); }
+// ---------- about, and a way to support the app ----------
+// Where "Support this app" goes (the same as the other apps'). Leave empty to hide the button.
+const SUPPORT_URL = "https://paypal.me/connormeaton";
+const ABOUT_ICONS = {
+  count: `<circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/>`,
+  ratio: `<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>`,
+  theme: `<path d="M12 3a9 9 0 1 0 0 18z" fill="currentColor"/><circle cx="12" cy="12" r="9"/>`,
+};
+function openAbout() {
+  const li = (k, t) => `<li><b><svg viewBox="0 0 24 24">${ABOUT_ICONS[k]}</svg></b><span>${t}</span></li>`;
+  document.getElementById("aboutBody").innerHTML = `
+    <p class="lead">Tell Proof how many pizzas you’re making, and it weighs out the dough for you.</p>
+    <h4>How to use it</h4>
+    <ul>
+      ${li("count", "Use − and + to choose the number of pizzas. The flour, water, salt and yeast change to match, in grams.")}
+      ${li("ratio", "<i>Adjust ratios</i> sets the flour for each pizza, the hydration, the salt and the yeast. Proof remembers them.")}
+      ${li("theme", "The button in the corner switches between light and dark, or follows your phone.")}
+    </ul>
+    <h4>Baker’s percentages</h4>
+    <p>Everything is measured against the flour, which counts as 100%. At 65% hydration, 500 g of flour takes 325 g of water. A wetter dough (70% and up) is airier but harder to shape; salt at 2–3% and a little yeast round it out.</p>
+    <h4>With thanks</h4>
+    <p class="credits">Font: EB Garamond (SIL Open Font License).</p>
+    ${SUPPORT_URL ? `<div class="support"><p>Proof is free. If it’s made you a good pizza, please consider a donation.</p>
+      <a class="supportbtn" href="${SUPPORT_URL}" target="_blank" rel="noopener">Support this app</a></div>` : ""}`;
+  document.getElementById("about").classList.add("open");
+}
+function closeAbout() { document.getElementById("about").classList.remove("open"); }
+
 function handleBack() {
+  if (document.getElementById("about").classList.contains("open")) { closeAbout(); return true; }
   if (document.getElementById("sheet").classList.contains("open")) { closeSheet(); return true; }
   return false;
 }
